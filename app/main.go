@@ -16,11 +16,11 @@ func main() {
 
 	// TODO: Uncomment the code below to pass the first stage
 	//
-	// l, err := net.Listen("tcp", "0.0.0.0:4221")
-	// if err != nil {
-	// 	fmt.Println("Failed to bind to port 4221")
-	// 	os.Exit(1)
-	// }
+	l, err := net.Listen("tcp", "0.0.0.0:4221")
+	    if err != nil {
+	 	fmt.Println("Failed to bind to port 4221")
+	 	os.Exit(1)
+	 }
 	//
 	// _, err = l.Accept()
 	// if err != nil {
