@@ -47,7 +47,7 @@ func handleConnection(connection net.Conn){
 		return
 	}
 
-	requestParts := strings.Split(requestLine, " ")
+	requestParts := strings.Fields(requestLine)
 	if len(requestParts) < 2 {
 		return
 	}
