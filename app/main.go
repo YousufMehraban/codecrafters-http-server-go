@@ -1,67 +1,87 @@
-// package main
-
-// import (
-// 	"fmt"
-// 	"net"
-// 	"os"
-// )
-
-// // Ensures gofmt doesn't remove the "net" and "os" imports above (feel free to remove this!)
-// var _ = net.Listen
-// var _ = os.Exit
-
-// func main() {
-// 	// You can use print statements as follows for debugging, they'll be visible when running tests.
-// 	fmt.Println("Logs from your program will appear here!")
-
-// 	// TODO: Uncomment the code below to pass the first stage
-// 	//
-// 	l, err := net.Listen("tcp", "0.0.0.0:4221")
-// 	    if err != nil {
-// 	 	fmt.Println("Failed to bind to port 4221")
-// 	 	os.Exit(1)
-// 	 }
-	
-// 	 defer l.Close()
-
-// 	 conn, err := l.Accept()
-// 	 if err != nil {
-// 	 	fmt.Println("Error accepting connection: ", err.Error())
-// 	 	os.Exit(1)
-// 	 }
-
-// 	 defer conn.Close()
-
-// 	 _, err = conn.Write([]byte("HTTP/1.1 200 OK\r\n\r\n"))
-// 	 if err != nil {
-// 		fmt.Println("Error writing response: ", err.Error())
-// 		os.Exit(1)
-// 	 }
-// }
-
-
-
 package main
 
 import (
 	"fmt"
-	"net/http"
-
+	"net"
+	"os"
+	"bufio"
+	"strings"
 )
 
-fund mainPage(w http.ResponseWriter, r *http.Request){
-	http.ServeFile(w, "index.html")
-}
 
 
 func main(){
 
-	http.HandleFunc("/", mainPage)
-
-	fmt.Println("Server is running on port 4221")
-	err := http.ListenAndServe(":4221", nil)
+	// binding to port 4221
+	listener, err := net.Listen("tcp", ":4221")
 	if err != nil{
-		http.Error("Server failed to start", err.Error)
+		fmt.Println("Server failed to start!", err.Error)
+		return
+	}
+
+	defer listener.Close()
+
+	// creating connection and accepting request from the clients
+	conn, err := listener.Accept()
+	if err != nil{
+		fmt.Println("Connection error!", err.Error)
+	}
+
+	//It handles request to every path
+	handleConnection(conn)
+
+
+}
+
+
+func handleConnection(connection net.Conn){
+	defer connection.Close()
+
+	reader := bufio.NewReader(connection)
+
+	requestLine, err := reader.ReadString('\n')
+	if err != nil{
+		return
+	}
+
+	requestParts := strings.Split(requestLine, " ")
+	if len(requestParts) < 2 {
+		return
+	}
+
+	method := requestParts[0]
+	path := requestParts[1]
+
+
+	fmt.Println("Mehtod:", method)
+	fmt.Println("Path:", path)
+
+
+	switch path {
+		// defineing "/" or main route
+	case "/":
+		handleResponse(connection, "200 OK", "text/plain", "Hello, World!")
+	
+	case "/index.html":
+		htmlData, err := os.ReadFile("index.html")
+		if err != nil{
+			handleResponse(connection, "404 Page Not Found", "text/plain", "File not found")
+			return
+		}
+		handleResponse(connection, "200 OK", "text/plain", string(htmlData))
+
+	default:
+		handleResponse(connection, "404 Not Found", "text/plain", "Page Not Found")
 	}
 
 }
+
+
+func handleResponse(connection net.Conn, status string, contentType string, body string){
+	response := fmt.Sprintf("HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\n\r\n%s", status, contentType, len(body), body)
+
+	connection.Write([]byte(response))
+}
+
+
+
