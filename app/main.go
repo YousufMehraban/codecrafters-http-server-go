@@ -61,23 +61,19 @@ func handleConnection(connection net.Conn){
 	fmt.Println("Path:", path)
 
 
-	switch path {
-		// defineing "/" or main route
-	case "/":
+	// defineing "/" or main route
+	if path == "/"{
 		handleResponse(connection, "200 OK", "text/plain", "Hello, World!")
-	
-	case "/index.html":
+	} else if path == "/index.html"{
 		htmlData, err := os.ReadFile("index.html")
 		if err != nil{
 			handleResponse(connection, "404 Page Not Found", "text/plain", "File not found")
 			return
 		}
 		handleResponse(connection, "200 OK", "text/plain", string(htmlData))
-
-	case len(path) > 6 && path[:6] == "/echo/":
+	} else if len(path) > 6 && path[:6] == "/echo/"{
 		handleResponse(connection, "200 OK", "text/plain", path[6:])
-
-	default:
+	} else{
 		handleResponse(connection, "404 Not Found", "text/plain", "Page Not Found")
 	}
 
