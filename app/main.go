@@ -136,7 +136,7 @@ func detectContentType(fileName string) string {
 		return "text/plain"
 	} else if strings.HasSuffix(fileName, ".json"){
 		return "application/json"
-	} else if strings.HasSuffix(fileName, ".jpg") || strings.HasSuffix(fileName, jpeg){
+	} else if strings.HasSuffix(fileName, ".jpg") || strings.HasSuffix(fileName, ".jpeg"){
 		return "image/jpeg"
 	} else if strings.HasSuffix(fileName, ".png"){
 		return "image/png"
