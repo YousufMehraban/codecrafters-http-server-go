@@ -8,7 +8,6 @@ import (
 	"strings"
 )
 
-const baseDirectory = "/Users/yousufmehraban/Workspace/codecrafters-http-server-go"
 
 func main(){
 
@@ -111,6 +110,9 @@ func handleResponse(connection net.Conn, status string, contentType string, body
 	connection.Write([]byte(response))
 }
 
+const baseDirectory = "/Users/yousufmehraban/Workspace/codecrafters-http-server-go"
+
+
 func handleFileRequest(connection net.Conn, fileName string){
 	if strings.Contains(fileName, ".."){
 		handleResponse(connection, "400 Bad Request", "text/plain", "Invalid file path")
@@ -119,9 +121,9 @@ func handleFileRequest(connection net.Conn, fileName string){
 
 	fullPath := baseDirectory + "/" + fileName
 	fileData, err := os.ReadFile(fullPath) 
-	fmt.Println("...........>>>>> fileData: ", fileData)
-	fmt.Println("...........>>>>> full path: ", fullPath)
 	if err != nil{
+		fmt.Println("...........>>>>> fileData: ", fileData)
+		fmt.Println("...........>>>>> full path: ", fullPath)
 		handleResponse(connection, "404 Not Found", "text/plain", "File not found")
 		return
 	}
