@@ -75,10 +75,7 @@ func handleConnection(connection net.Conn){
 		handleResponse(connection, "200 OK", "text/plain", path[6:])
 	} else if path == "/user-agent"{
 		handleResponse(connection, "200 OK", "text/plain", "foobar/1.2.3")
-	}
-	
-	
-	else{
+	} else{
 		handleResponse(connection, "404 Not Found", "text/plain", "Page Not Found")
 	}
 
