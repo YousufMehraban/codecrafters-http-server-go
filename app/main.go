@@ -66,7 +66,7 @@ func handleConnection(connection net.Conn){
 		if err != nil {
 			break
 		}
-		headerLine = strings.TrimSpace(headerLine)
+		headerLine := strings.TrimSpace(headerLine)
 		if headerLine == "" {
 			break
 		}
