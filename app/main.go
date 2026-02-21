@@ -82,7 +82,7 @@ func handleConnection(connection net.Conn){
 
 	// defineing "/" or main route
 	if path == "/"{
-		handleResponse(connection, "200 OK", "text/plain", headerLine)
+		handleResponse(connection, "200 OK", "text/plain", htmlData)
 	} else if path == "/index.html"{
 		htmlData, err := os.ReadFile("index.html")
 		if err != nil{
@@ -91,7 +91,7 @@ func handleConnection(connection net.Conn){
 		}
 		handleResponse(connection, "200 OK", "text/plain", htmlData)
 	} else if len(path) > 6 && path[:6] == "/echo/"{
-		handleResponse(connection, "200 OK", "text/plain", path[6:])
+		handleResponse(connection, "200 OK", "text/plain", htmlData)
 	} else if path == "/user-agent"{
 		handleResponse(connection, "200 OK", "text/plain", userAgent)
 	} else if strings.HasPrefix(path, "/files/") && len(path) > 7 {
