@@ -22,13 +22,17 @@ func main(){
 	defer listener.Close()
 
 	// creating connection and accepting request from the clients
-	conn, err := listener.Accept()
-	if err != nil{
-		fmt.Println("Connection error!", err.Error)
-	}
+	
+	for {
+		conn, err := listener.Accept()
+		if err != nil{
+			fmt.Println("Connection error!", err.Error)
+			continue
+		}
 
 	//It handles request to every path
-	handleConnection(conn)
+		go handleConnection(conn)
+	}
 
 
 }
@@ -72,7 +76,7 @@ func handleConnection(connection net.Conn){
 
 	case len(path) > 6 && path[:6] == "/echo/":
 		handleResponse(connection, "200 OK", "text/plain", path[6:])
-		
+
 	default:
 		handleResponse(connection, "404 Not Found", "text/plain", "Page Not Found")
 	}
