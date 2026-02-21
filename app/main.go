@@ -117,7 +117,7 @@ func handleFileRequest(connection net.Conn, fileName string){
 		return
 	}
 
-	fullPath := baseDirectory + "/files/" + fileName
+	fullPath := baseDirectory + "/" + fileName
 	fileData, err := os.ReadFile(fullPath) 
 	fmt.Println("...........>>>>> fileData: ", fileData)
 	fmt.Println("...........>>>>> full path: ", fullPath)
