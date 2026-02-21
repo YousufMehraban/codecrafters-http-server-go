@@ -82,33 +82,32 @@ func handleConnection(connection net.Conn){
 
 	// defineing "/" or main route
 	if path == "/"{
-		handleResponse(connection, "200 OK", "text/plain", htmlData)
+		handleResponse(connection, "200 OK", "text/plain", "Hello, World!")
 	} else if path == "/index.html"{
 		htmlData, err := os.ReadFile("index.html")
 		if err != nil{
-			handleResponse(connection, "404 Page Not Found", "text/plain", htmlData)
+			handleResponse(connection, "404 Page Not Found", "text/plain", "File not found")
 			return
 		}
-		handleResponse(connection, "200 OK", "text/plain", htmlData)
+		handleResponse(connection, "200 OK", "text/plain", string(htmlData))
 	} else if len(path) > 6 && path[:6] == "/echo/"{
-		handleResponse(connection, "200 OK", "text/plain", htmlData)
+		handleResponse(connection, "200 OK", "text/plain", path[6:])
 	} else if path == "/user-agent"{
 		handleResponse(connection, "200 OK", "text/plain", userAgent)
 	} else if strings.HasPrefix(path, "/files/") && len(path) > 7 {
 		fileName := path[7:]
 		handleFileRequest(connection, fileName)
 	}else{
-		handleResponse(connection, "404 Not Found", "text/plain", htmlData)
+		handleResponse(connection, "404 Not Found", "text/plain", "Page Not Found")
 	}
 
 }
 
 
-func handleResponse(connection net.Conn, status string, contentType string, body []byte){
-	header := fmt.Sprintf("HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\n\r\n%s", status, contentType, len(body),)
+func handleResponse(connection net.Conn, status string, contentType string, body string){
+	response := fmt.Sprintf("HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\n\r\n%s", status, contentType, len(body), body)
 
-	connection.Write([]byte(header))
-	connection.Write(body)
+	connection.Write([]byte(response))
 }
 
 const baseDirectory = "/Users/yousufmehraban/Workspace/codecrafters-http-server-go"
@@ -116,22 +115,21 @@ const baseDirectory = "/Users/yousufmehraban/Workspace/codecrafters-http-server-
 
 func handleFileRequest(connection net.Conn, fileName string){
 	if strings.Contains(fileName, ".."){
-		handleResponse(connection, "400 Bad Request", "text/plain", fileName)
+		handleResponse(connection, "400 Bad Request", "text/plain", "Invalid file path")
 		return
 	}
 
 	fullPath := baseDirectory + "/files/" + fileName
-	fileData, err := os.ReadFile(fullPath) 
+	fileData, err := os.ReadFile(fileName) 
 	if err != nil{
-		// fmt.Println("...........>>>>> fileData: ", fileData)
-		// fmt.Println("...........>>>>> full path: ", fullPath)
-		// fmt.Println("...........>>>>> ERROR: ", err)
-		handleResponse(connection, "404 Not Found", "text/plain", fileData)
+		fmt.Println("...........>>>>> fileData: ", fileData)
+		fmt.Println("...........>>>>> full path: ", fullPath)
+		handleResponse(connection, "404 Not Found", "text/plain", "File not found")
 		return
 	}
 	contentType := detectContentType(fileName)
 
-	handleResponse(connection, "200 OK", contentType, fileData)
+	handleResponse(connection, "200 OK", contentType, string(fileData))
 }
 
 
