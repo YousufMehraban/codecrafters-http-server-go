@@ -114,7 +114,7 @@ const baseDirectory = "/Users/yousufmehraban/Workspace/codecrafters-http-server-
 
 
 func handleFileRequest(connection net.Conn, fileName string){
-	if strings.Contains(fileName, ".."){
+	if strings.Contains(fileName, "..") || strings.ContainsAny(fileName, "/\\"){
 		handleResponse(connection, "400 Bad Request", "text/plain", "Invalid file path")
 		return
 	}
@@ -131,9 +131,14 @@ func handleFileRequest(connection net.Conn, fileName string){
 	}
 	contentType := detectContentType(fileName)
 
-	handleResponse(connection, "200 OK", contentType, string(fileData))
+	respondInByte(connection, "200 OK", contentType, fileData)
 }
 
+func respondInByte(connection net.Conn, status string, contentType string, body []byte){
+	header := fmt.Sprintf("HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\n\r\n", status, contentType, len(body),)
+	connection.Write([]byte(header))
+	connection.Write(body)
+}
 
 func detectContentType(fileName string) string {
 	if strings.HasSuffix(fileName, ".html"){
