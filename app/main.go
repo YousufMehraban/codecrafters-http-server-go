@@ -70,6 +70,9 @@ func handleConnection(connection net.Conn){
 		}
 		handleResponse(connection, "200 OK", "text/plain", string(htmlData))
 
+	case len(path) > 6 && path[:6] == "/echo/":
+		handleResponse(connection, "200 OK", "text/plain", path[6:])
+		
 	default:
 		handleResponse(connection, "404 Not Found", "text/plain", "Page Not Found")
 	}
