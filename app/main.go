@@ -94,7 +94,7 @@ func handleConnection(connection net.Conn){
 		handleResponse(connection, "200 OK", "text/plain", path[6:])
 	} else if path == "/user-agent"{
 		handleResponse(connection, "200 OK", "text/plain", userAgent)
-	} else if strings.HasPrefix(path, "/files") && len(path) > 7 {
+	} else if strings.HasPrefix(path, "/files/") && len(path) > 7 {
 		fileName := path[7:]
 		handleFileRequest(connection, fileName)
 	}else{
@@ -122,7 +122,7 @@ func handleFileRequest(connection net.Conn, fileName string){
 	
 
 	fullPath := baseDirectory + "/files/" + fileName
-	fileData, err := os.ReadFile(fileName) 
+	fileData, err := os.ReadFile(fullPath) 
 	if err != nil{
 		fmt.Println("...........>>>>> fileData: ", fileData)
 		fmt.Println("...........>>>>> full path: ", fullPath)
