@@ -47,7 +47,7 @@ func handleConnection(connection net.Conn){
 		return
 	}
 
-	requestParts := strings.Fields(requestLine)
+	requestParts := strings.Split(requestLine, " ")
 	if len(requestParts) < 2 {
 		return
 	}
@@ -94,7 +94,7 @@ func handleConnection(connection net.Conn){
 		handleResponse(connection, "200 OK", "text/plain", path[6:])
 	} else if path == "/user-agent"{
 		handleResponse(connection, "200 OK", "text/plain", userAgent)
-	} else if strings.HasPrefix(path, "/files/") && len(path) > 7 {
+	} else if strings.HasPrefix(path, "/files") && len(path) > 7 {
 		fileName := path[7:]
 		handleFileRequest(connection, fileName)
 	}else{
