@@ -61,6 +61,26 @@ func handleConnection(connection net.Conn){
 	fmt.Println("Path:", path)
 
 
+	var userAgent string
+	for {
+		headerLine, err := reader.ReadString('\n')
+		if err != nil {
+			break
+		}
+		headerLine = strings.TrimSpace(headerLine)
+		if headerLine == "" {
+			break
+		}
+		headerParts := strings.SplitN(headerLine, ":", 2)
+		if len(headerParts) == 2 {
+			headerName := strings.TrimSpace(headerParts[0])
+			headerValue := strings.TrimSpace(headerParts[1])
+			if strings.EqualFold(headerName, "User-Agent") {
+				userAgent = headerValue
+			}
+		}
+	}
+
 	// defineing "/" or main route
 	if path == "/"{
 		handleResponse(connection, "200 OK", "text/plain", "Hello, World!")
@@ -74,7 +94,7 @@ func handleConnection(connection net.Conn){
 	} else if len(path) > 6 && path[:6] == "/echo/"{
 		handleResponse(connection, "200 OK", "text/plain", path[6:])
 	} else if path == "/user-agent"{
-		handleResponse(connection, "200 OK", "text/plain", "foobar/1.2.3")
+		handleResponse(connection, "200 OK", "text/plain", userAgent)
 	} else{
 		handleResponse(connection, "404 Not Found", "text/plain", "Page Not Found")
 	}
