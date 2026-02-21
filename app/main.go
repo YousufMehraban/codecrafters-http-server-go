@@ -124,6 +124,7 @@ func handleFileRequest(connection net.Conn, fileName string){
 	if err != nil{
 		fmt.Println("...........>>>>> fileData: ", fileData)
 		fmt.Println("...........>>>>> full path: ", fullPath)
+		fmt.Println("...........>>>>> ERROR: ", err)
 		handleResponse(connection, "404 Not Found", "text/plain", "File not found")
 		return
 	}
