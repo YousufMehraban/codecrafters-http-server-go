@@ -117,7 +117,7 @@ func handleFileRequest(connection net.Conn, fileName string){
 		return
 	}
 
-	fullPath := baseDirectory + "/" + fileName
+	fullPath := baseDirectory + "/files/" + fileName
 	fileData, err := os.ReadFile(fullPath) 
 	if err != nil{
 		handleResponse(connection, "404 Not Found", "text/plain", "File not found")
