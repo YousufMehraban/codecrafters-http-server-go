@@ -110,8 +110,8 @@ func handleResponse(connection net.Conn, status string, contentType string, body
 	connection.Write([]byte(response))
 }
 
-// const baseDirectory = "/Users/yousufmehraban/Workspace/codecrafters-http-server-go"
-const baseDirectory = "/Users/yousufmehraban"
+const baseDirectory = "/Users/yousufmehraban/Workspace/codecrafters-http-server-go"
+// const baseDirectory = "/Users/yousufmehraban"
 
 
 func handleFileRequest(connection net.Conn, fileName string){
