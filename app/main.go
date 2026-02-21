@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-
+const baseDirectory := "/Users/yousufmehraban/Workspace/codecrafters-http-server-go"
 
 func main(){
 
@@ -95,7 +95,10 @@ func handleConnection(connection net.Conn){
 		handleResponse(connection, "200 OK", "text/plain", path[6:])
 	} else if path == "/user-agent"{
 		handleResponse(connection, "200 OK", "text/plain", userAgent)
-	} else{
+	} else if strings.HasPrefix(path, "/files/") && len(path) > 7 {
+		fileName := path[7:]
+		handleFileRequest(connection, fileName)
+	}else{
 		handleResponse(connection, "404 Not Found", "text/plain", "Page Not Found")
 	}
 
@@ -108,5 +111,37 @@ func handleResponse(connection net.Conn, status string, contentType string, body
 	connection.Write([]byte(response))
 }
 
+func handleFileRequest(connection net.Conn, fileName string){
+	if strings.Contains(fileName, ".."){
+		handleResponse(connection, "400 Bad Request", "text/plain", "Invalid file path")
+		return
+	}
 
+	fullPath := baseDirectory + "/" + fileName
+	fileData, err := os.ReadFile(fullPath) 
+	if err != nil{
+		handleResponse(connection, "404 Not Found", "text/plain", "File not found")
+		return
+	}
+	contentType := detectContentType(fileName)
+
+	handleResponse(connection, "200 OK", contentType, string(fileData))
+}
+
+
+func detectContentType(fileName string) string {
+	if strings.HasSuffix(fileName, ".html"){
+		return "text/html"
+	} else if strings.HasSuffix(fileName, ".txt"){
+		return "text/plain"
+	} else if strings.HasSuffix(fileName, ".json"){
+		return "application/json"
+	} else if strings.HasSuffix(fileName, ".jpg") || strings.HasSuffix(fileName, jpeg){
+		return "image/jpeg"
+	} else if strings.HasSuffix(fileName, ".png"){
+		return "image/png"
+	} else {
+		return "application/octet-stream"
+	}
+}
 
