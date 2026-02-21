@@ -119,6 +119,11 @@ func handleFileRequest(connection net.Conn, fileName string){
 		return
 	}
 
+	fileName := path[7:]
+	if !strings.Contains(fileName, "."){
+		fileName += ".txt"
+	}
+
 	fullPath := baseDirectory + "/files/" + fileName
 	fileData, err := os.ReadFile(fileName) 
 	if err != nil{
