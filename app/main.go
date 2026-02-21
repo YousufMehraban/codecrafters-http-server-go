@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-const baseDirectory := "/Users/yousufmehraban/Workspace/codecrafters-http-server-go"
+const baseDirectory = "/Users/yousufmehraban/Workspace/codecrafters-http-server-go"
 
 func main(){
 
