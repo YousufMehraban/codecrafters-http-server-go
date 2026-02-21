@@ -73,7 +73,12 @@ func handleConnection(connection net.Conn){
 		handleResponse(connection, "200 OK", "text/plain", string(htmlData))
 	} else if len(path) > 6 && path[:6] == "/echo/"{
 		handleResponse(connection, "200 OK", "text/plain", path[6:])
-	} else{
+	} else if path == "/user-agent"{
+		handleResponse(connection, "200 OK", "text/plain", "foobar/1.2.3")
+	}
+	
+	
+	else{
 		handleResponse(connection, "404 Not Found", "text/plain", "Page Not Found")
 	}
 
