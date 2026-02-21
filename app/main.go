@@ -110,7 +110,7 @@ func handleResponse(connection net.Conn, status string, contentType string, body
 	connection.Write([]byte(response))
 }
 
-const baseDirectory = "http://localhost:4221"
+const baseDirectory = "/Users/yousufmehraban/Workspace/codecrafters-http-server-go"
 
 
 func handleFileRequest(connection net.Conn, fileName string){
@@ -119,10 +119,10 @@ func handleFileRequest(connection net.Conn, fileName string){
 		return
 	}
 
-	fullPath := baseDirectory + "/files/" + fileName
+	fullPath := baseDirectory + "/" + fileName
 	fileData, err := os.ReadFile(fullPath) 
 	if err != nil{
-		fmt.Println("...........>>>>> fileData: ", fileName)
+		fmt.Println("...........>>>>> fileData: ", fileData)
 		fmt.Println("...........>>>>> full path: ", fullPath)
 		fmt.Println("...........>>>>> ERROR: ", err)
 		handleResponse(connection, "404 Not Found", "text/plain", "File not found")
