@@ -82,14 +82,14 @@ func handleConnection(connection net.Conn){
 
 	// defineing "/" or main route
 	if path == "/"{
-		handleResponse(connection, "200 OK", "text/plain", "Hello, World!")
+		handleResponse(connection, "200 OK", "text/plain", headerLine)
 	} else if path == "/index.html"{
 		htmlData, err := os.ReadFile("index.html")
 		if err != nil{
-			handleResponse(connection, "404 Page Not Found", "text/plain", "File not found")
+			handleResponse(connection, "404 Page Not Found", "text/plain", htmlData)
 			return
 		}
-		handleResponse(connection, "200 OK", "text/plain", string(htmlData))
+		handleResponse(connection, "200 OK", "text/plain", htmlData)
 	} else if len(path) > 6 && path[:6] == "/echo/"{
 		handleResponse(connection, "200 OK", "text/plain", path[6:])
 	} else if path == "/user-agent"{
@@ -98,7 +98,7 @@ func handleConnection(connection net.Conn){
 		fileName := path[7:]
 		handleFileRequest(connection, fileName)
 	}else{
-		handleResponse(connection, "404 Not Found", "text/plain", "Page Not Found")
+		handleResponse(connection, "404 Not Found", "text/plain", htmlData)
 	}
 
 }
@@ -116,22 +116,22 @@ const baseDirectory = "/Users/yousufmehraban/Workspace/codecrafters-http-server-
 
 func handleFileRequest(connection net.Conn, fileName string){
 	if strings.Contains(fileName, ".."){
-		handleResponse(connection, "400 Bad Request", "text/plain", "Invalid file path")
+		handleResponse(connection, "400 Bad Request", "text/plain", fileName)
 		return
 	}
 
 	fullPath := baseDirectory + "/files/" + fileName
 	fileData, err := os.ReadFile(fullPath) 
 	if err != nil{
-		fmt.Println("...........>>>>> fileData: ", fileData)
-		fmt.Println("...........>>>>> full path: ", fullPath)
-		fmt.Println("...........>>>>> ERROR: ", err)
-		handleResponse(connection, "404 Not Found", "text/plain", "File not found")
+		// fmt.Println("...........>>>>> fileData: ", fileData)
+		// fmt.Println("...........>>>>> full path: ", fullPath)
+		// fmt.Println("...........>>>>> ERROR: ", err)
+		handleResponse(connection, "404 Not Found", "text/plain", fileData)
 		return
 	}
 	contentType := detectContentType(fileName)
 
-	handleResponse(connection, "200 OK", contentType, string(fileData))
+	handleResponse(connection, "200 OK", contentType, fileData)
 }
 
 
