@@ -104,10 +104,11 @@ func handleConnection(connection net.Conn){
 }
 
 
-func handleResponse(connection net.Conn, status string, contentType string, body string){
-	response := fmt.Sprintf("HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\n\r\n%s", status, contentType, len(body), body)
+func handleResponse(connection net.Conn, status string, contentType string, body []byte){
+	header := fmt.Sprintf("HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\n\r\n%s", status, contentType, len(body),)
 
-	connection.Write([]byte(response))
+	connection.Write([]byte(header))
+	connection.Write(body)
 }
 
 const baseDirectory = "/Users/yousufmehraban/Workspace/codecrafters-http-server-go"
