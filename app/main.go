@@ -126,7 +126,7 @@ func handleResponse(connection net.Conn, status string, contentType string, body
 
 
 func handlePostRequest(connection net.Conn, reader *bufio.Reader, headers map[string]string, fileName string){
-	if strings.Contains(fileName, "..") || if strings.ContainsAny(fileName, "/\\"){
+	if strings.Contains(fileName, "..") || strings.ContainsAny(fileName, "/\\"){
 		handleResponse(connection, "400 Bad Reqeust", "text/plain", "Invalid file name")
 		return
 	}
