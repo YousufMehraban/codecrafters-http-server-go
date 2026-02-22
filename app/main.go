@@ -131,7 +131,7 @@ func handlePostRequest(connection net.Conn, reader *bufio.Reader, headers map[st
 		return
 	}
 
-	contentLenghtString := headers("Content-Length")
+	contentLenghtString := headers["Content-Length"]
 	contentLength, err := strconv.Atoi(contentLenghtString)
 	if err != nil{
 		handleResponse(connection, "400 Bad Request", "text/plain", "Invalid Content-Length or Header")
