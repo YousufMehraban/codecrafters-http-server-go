@@ -68,6 +68,7 @@ func handleConnection(connection net.Conn){
 
 
 	var userAgent string
+	var headers = make(map[string] string)
 	for {
 		headerLine, err := reader.ReadString('\n')
 		if err != nil {
@@ -83,6 +84,7 @@ func handleConnection(connection net.Conn){
 			headerValue := strings.TrimSpace(headerParts[1])
 			if strings.EqualFold(headerName, "User-Agent") {
 				userAgent = headerValue
+				headers[headerName] = headerValue
 			}
 		}
 	}
@@ -108,8 +110,7 @@ func handleConnection(connection net.Conn){
 			handleFileRequest(connection, fileName)
 		}
 		if method == "POST"{
-			headers := map(headerLine)
-			fmt.Println("........>>>>> headers from map(headerLine): " headers)
+			fmt.Println("........>>>>> headers: ", headers)
 			handlePostRequest(connection, reader, headers, fileName)
 		}
 
