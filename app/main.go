@@ -110,7 +110,7 @@ func handleConnection(connection net.Conn){
 		if method == "POST"{
 			headers := map(headerLine)
 			fmt.Println("........>>>>> headers from map(headerLine): " headers)
-			handlePostRequest(connection, reader, map(headerLine), fileName)
+			handlePostRequest(connection, reader, headers, fileName)
 		}
 
 	}else{
