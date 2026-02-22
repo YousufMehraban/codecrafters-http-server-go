@@ -108,7 +108,7 @@ func handleConnection(connection net.Conn){
 			handleFileRequest(connection, fileName)
 		}
 		if method == "POST"{
-			handlePostRequest(connection, reader, userAgent, fileName)
+			handlePostRequest(connection, reader, requestParts, fileName)
 		}
 
 	}else{
