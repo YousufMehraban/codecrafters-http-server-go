@@ -108,7 +108,7 @@ func handleConnection(connection net.Conn){
 			handleFileRequest(connection, fileName)
 		}
 		if method == "POST"{
-			handlePostRequest(connection, reader, requestLine, fileName)
+			handlePostRequest(connection, reader, userAgent, fileName)
 		}
 
 	}else{
@@ -144,7 +144,7 @@ func handlePostRequest(connection net.Conn, reader *bufio.Reader, header map[str
 
 	fullPath := filepath.Join(dir, fileName)
 
-	err = io.WriteFile(fullPath, body, 0644)
+	err = os.WriteFile(fullPath, body, 0644)
 	if err != nil{
 		handleResponse(connection, "500 Internal Server Error", "text/plain", "Failed to save file")
 		return
