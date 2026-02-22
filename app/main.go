@@ -108,7 +108,7 @@ func handleConnection(connection net.Conn){
 			handleFileRequest(connection, fileName)
 		}
 		if method == "POST"{
-			handlePostRequest(connection, htmlData, headerLine, fileName)
+			handlePostRequest(connection, reader, requestLine, fileName)
 		}
 
 	}else{
@@ -117,7 +117,6 @@ func handleConnection(connection net.Conn){
 
 }
 
-
 func handleResponse(connection net.Conn, status string, contentType string, body string){
 	response := fmt.Sprintf("HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\n\r\n%s", status, contentType, len(body), body)
 
@@ -125,13 +124,13 @@ func handleResponse(connection net.Conn, status string, contentType string, body
 }
 
 
-func handlePostRequest(connection net.Conn, reader *bufio.Reader, headers map[string]string, fileName string){
+func handlePostRequest(connection net.Conn, reader *bufio.Reader, header map[string]string, fileName string){
 	if strings.Contains(fileName, "..") || strings.ContainsAny(fileName, "/\\"){
 		handleResponse(connection, "400 Bad Reqeust", "text/plain", "Invalid file name")
 		return
 	}
 
-	contentLenghtString := headers["Content-Length"]
+	contentLenghtString := header["Content-Length"]
 	contentLength, err := strconv.Atoi(contentLenghtString)
 	if err != nil{
 		handleResponse(connection, "400 Bad Request", "text/plain", "Invalid Content-Length or Header")
