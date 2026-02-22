@@ -6,6 +6,9 @@ import (
 	"os"
 	"bufio"
 	"strings"
+	"io"
+	"strconv"
+	"path/filepath"
 )
 
 var dir string
@@ -100,7 +103,14 @@ func handleConnection(connection net.Conn){
 		handleResponse(connection, "200 OK", "text/plain", userAgent)
 	} else if strings.HasPrefix(path, "/files/") && len(path) > 7 {
 		fileName := path[7:]
-		handleFileRequest(connection, fileName)
+
+		if method == "GET"{
+			handleFileRequest(connection, fileName)
+		}
+		if method == "POST"{
+			handlePostRequest(connection, reader, headers, fileName)
+		}
+
 	}else{
 		handleResponse(connection, "404 Not Found", "text/plain", "Page Not Found")
 	}
@@ -114,9 +124,37 @@ func handleResponse(connection net.Conn, status string, contentType string, body
 	connection.Write([]byte(response))
 }
 
-// const baseDirectory = "/Users/yousufmehraban/Workspace/codecrafters-http-server-go"
-// // const baseDirectory = "/Users/yousufmehraban"
 
+func handlePostRequest(connection net.Conn, reader *bufio.Reader, headers map[string]string, fileName string){
+	if strings.Contains(fileName, "..") || if strings.ContainsAny(fileName, "/\\"){
+		handleResponse(connection, "400 Bad Reqeust", "text/plain", "Invalid file name")
+		return
+	}
+
+	contentLenghtString := headers("Content-Length")
+	contentLength, err := strconv.Atoi(contentLenghtString)
+	if err != nil{
+		handleResponse(connection, "400 Bad Request", "text/plain", "Invalid Content-Length or Header")
+	}
+	body := make([]byte, contentLength)
+	_, err = io.ReadFull(reader, body)
+	if err != nil{
+		handleResponse(connection, "400 Bad Request", "text/plain", "Failed to read body")
+		return
+	}
+
+	fullPath := filepath.Join(dir, fileName)
+
+	err = io.WriteFile(fullPath, body, 0644)
+	if err != nil{
+		handleResponse(connection, "500 Internal Server Error", "text/plain", "Failed to save file")
+		return
+	}
+
+	handleResponse(connection, "201 Created", "text/plain", "File uploaded successfully")
+
+
+}
 
 func handleFileRequest(connection net.Conn, fileName string){
 	if strings.Contains(fileName, "..") || strings.ContainsAny(fileName, "/\\"){
@@ -128,8 +166,6 @@ func handleFileRequest(connection net.Conn, fileName string){
 	fullPath := dir + fileName
 	fileData, err := os.ReadFile(fullPath) 
 	if err != nil{
-		fmt.Println("...........>>>>> fileData: ", fileData)
-		fmt.Println("...........>>>>> full path: ", fullPath)
 		handleResponse(connection, "404 Not Found", "text/plain", "File not found")
 		return
 	}
