@@ -8,6 +8,7 @@ import (
 	"strings"
 )
 
+var dir string
 
 func main(){
 
@@ -20,8 +21,11 @@ func main(){
 
 	defer listener.Close()
 
+	 if len(os.Args) > 2 && os.Args[1] == "--directory" {
+        dir = os.Args[2]
+    }
+
 	// creating connection and accepting request from the clients
-	
 	for {
 		conn, err := listener.Accept()
 		if err != nil{
@@ -110,8 +114,8 @@ func handleResponse(connection net.Conn, status string, contentType string, body
 	connection.Write([]byte(response))
 }
 
-const baseDirectory = "/Users/yousufmehraban/Workspace/codecrafters-http-server-go"
-// const baseDirectory = "/Users/yousufmehraban"
+// const baseDirectory = "/Users/yousufmehraban/Workspace/codecrafters-http-server-go"
+// // const baseDirectory = "/Users/yousufmehraban"
 
 
 func handleFileRequest(connection net.Conn, fileName string){
@@ -120,12 +124,11 @@ func handleFileRequest(connection net.Conn, fileName string){
 		return
 	}
 
-	
 
-	fullPath := baseDirectory + "/files/" + fileName
+	fullPath := dir + fileName
 	fileData, err := os.ReadFile(fullPath) 
 	if err != nil{
-		fmt.Println("...........>>>>> fileData: ", fileName)
+		fmt.Println("...........>>>>> fileData: ", fileData)
 		fmt.Println("...........>>>>> full path: ", fullPath)
 		handleResponse(connection, "404 Not Found", "text/plain", "File not found")
 		return
