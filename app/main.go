@@ -175,7 +175,13 @@ func handlePostRequest(connection net.Conn, reader *bufio.Reader, header map[str
 
 
 func handleResponse(connection net.Conn, status string, contentType string, body string){
-	response := fmt.Sprintf("HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\n\r\n%s", status, contentType, len(body), body)
+	response := fmt.Sprintf(
+		"HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\nConnection: keep-alive\r\n\r\n%s", 
+		status, 
+		contentType, 
+		len(body), 
+		body,
+	)
 
 	connection.Write([]byte(response))
 }
