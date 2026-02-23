@@ -185,8 +185,9 @@ func handleResponse(connection net.Conn, status string, contentType string, head
 	acceptEncoding := headers["accept-encoding"]
 
 	if strings.Contains(acceptEncoding, "gzip") && shouldCompress(contentType){
-		var buf byte.Buffer
-		gz := gzip.NewWriter(&buff)
+		// creating a object in memory to store compressed data
+		var bufferObject bytes.Buffer
+		gz := gzip.NewWriter(&bufferObject)
 		_, err := gz.Write([]byte(body))
 		if err == nil {
 			gz.Close()
