@@ -120,9 +120,10 @@ func handleConnection(connection net.Conn){
 
 		}else{
 			handleResponse(connection, "404 Not Found", "text/plain", headers, "Page Not Found")
-		
 		}
+
 		if shouldConnectionClose(version, headers){
+			fmt.Println("Closing connection as requested.")
 			return
 		}
 	}
@@ -130,16 +131,14 @@ func handleConnection(connection net.Conn){
 
 
 func shouldConnectionClose(version string, headers map[string]string) bool {
-	connection := strings.ToLower(headers["connection"])
 	
-	// checking if http/1.0 close conn
-	if version == "HTTP/1.0" {
-		return connection != "keep-alive"
-	}
-
 	// checking if http/1.1 keep conn
 	if version == "HTTP/1.1"{
-		return connection == "close"
+		return headers["Connection"] == "close"
+	}
+	// checking if http/1.0 close conn
+	if version == "HTTP/1.0" {
+		return headers["Connection"] != "keep-alive"
 	}
 	return true
 }
