@@ -178,7 +178,7 @@ func handlePostRequest(connection net.Conn, reader *bufio.Reader, headers map[st
 
 func handleResponse(connection net.Conn, status string, contentType string, headers map[string]string, body string,){
 	connectionValue := "keep-alive"
-	if headers["Connection"] == "close"{
+	if strings.EqualFold(headers["Connection"], "close"){
 		connectionValue = "close"
 	}
 	response := fmt.Sprintf(
@@ -214,7 +214,7 @@ func handleFileRequest(connection net.Conn, headers map[string]string, fileName 
 
 func respondInByte(connection net.Conn, status string, contentType string, body []byte, headers map[string]string,){
 	connectionValue := "keep-alive"
-	if headers["Connection"] == "close"{
+	if strings.EqualFold(headers["Connection"]), "close"{
 		connectionValue = "close"
 	}
 	header := fmt.Sprintf(
