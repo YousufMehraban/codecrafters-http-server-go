@@ -58,7 +58,7 @@ func handleConnection(connection net.Conn){
 		// removing \n from end of the path
 		requestLine = strings.TrimSpace(requestLine)
 		requestParts := strings.Split(requestLine, " ")
-		if len(requestParts) < 2 {
+		if len(requestParts) < 3 {
 			return
 		}
 
