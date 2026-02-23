@@ -9,6 +9,8 @@ import (
 	"io"
 	"strconv"
 	"path/filepath"
+	"bytes"
+	"compress/gzip"
 )
 
 var dir string
@@ -176,10 +178,32 @@ func handlePostRequest(connection net.Conn, reader *bufio.Reader, headers map[st
 
 
 func handleResponse(connection net.Conn, status string, contentType string, headers map[string]string, body string,){
+	
+	var responseBody []byte
+	var encodingHeader string
+
+	acceptEncoding := headers["accept-encoding"]
+
+	if strings.Contains(acceptEncoding, "gzip") && shouldCompress(contentType){
+		var buf byte.Buffer
+		gz := gzip.NewWriter(&buff)
+		_, err := gz.Write([]byte(body))
+		if err == nil {
+			gz.Close()
+			responseBody = buf.Bytes()
+			encodingHeader = "gzip"
+		} else {
+			responseBody = []byte(body)
+		}
+	} else {
+		responseBody = []byte(body)
+	}
+
 	connectionValue := "keep-alive"
-	if strings.EqualFold(headers["Connection"], "close"){
+	if strings.EqualFold(headers["Connection"], "close") {
 		connectionValue = "close"
 	}
+
 	response := fmt.Sprintf(
 		"HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\nConnection: %s\r\n\r\n%s", 
 		status, 
@@ -189,7 +213,17 @@ func handleResponse(connection net.Conn, status string, contentType string, head
 		body,
 	)
 
+	if encodingHeader != "" {
+		response += fmt.Sprintf("Content-Encoding: %s\r\n\r\n", encodingHeader)
+	}
+
 	connection.Write([]byte(response))
+	connection.Write(responseBody)
+}
+
+
+func shouldCompress(contentType string) bool {
+	return strings.HasPrefix(contentType, "text/") || contentType == "application/json"
 }
 
 
