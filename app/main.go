@@ -180,9 +180,9 @@ func handlePostRequest(connection net.Conn, reader *bufio.Reader, headers map[st
 func handleResponse(connection net.Conn, status string, contentType string, headers map[string]string, body string,){
 	
 	var responseBody []byte
-	var encodingHeader string
+	encodingHeader := ""
 
-	acceptEncoding := headers["accept-encoding"]
+	acceptEncoding := headers["Accept-Encoding"]
 
 	if strings.Contains(acceptEncoding, "gzip") && shouldCompress(contentType){
 		// creating a object in memory to store compressed data
