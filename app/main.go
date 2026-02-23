@@ -189,6 +189,7 @@ func handleResponse(connection net.Conn, status string, contentType string, head
 		var bufferObject bytes.Buffer
 		gz := gzip.NewWriter(&bufferObject)
 		_, err := gz.Write([]byte(body))
+		fmt.Println("....../>>>>>>>. Error is: ", err)
 		if err == nil {
 			gz.Close()
 			responseBody = bufferObject.Bytes()
