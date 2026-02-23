@@ -94,18 +94,18 @@ func handleConnection(connection net.Conn){
 
 		// defineing "/" or main route
 		if path == "/"{
-			handleResponse(connection, "200 OK", "text/plain", "Hello, World!")
+			handleResponse(connection, "200 OK", "text/plain", headers, "Hello, World!")
 		} else if path == "/index.html"{
 			htmlData, err := os.ReadFile("index.html")
 			if err != nil{
-				handleResponse(connection, "404 Page Not Found", "text/plain", "File not found")
+				handleResponse(connection, "404 Page Not Found", "text/plain", headers, "File not found")
 				return
 			}
-			handleResponse(connection, "200 OK", "text/plain", string(htmlData))
+			handleResponse(connection, "200 OK", "text/plain", headers, string(htmlData))
 		} else if len(path) > 6 && path[:6] == "/echo/"{
-			handleResponse(connection, "200 OK", "text/plain", path[6:])
+			handleResponse(connection, "200 OK", "text/plain", headers, path[6:])
 		} else if path == "/user-agent"{
-			handleResponse(connection, "200 OK", "text/plain", userAgent)
+			handleResponse(connection, "200 OK", "text/plain", headers, userAgent)
 		} else if strings.HasPrefix(path, "/files/") && len(path) > 7 {
 			fileName := path[7:]
 
@@ -117,7 +117,7 @@ func handleConnection(connection net.Conn){
 			}
 
 		}else{
-			handleResponse(connection, "404 Not Found", "text/plain", "Page Not Found")
+			handleResponse(connection, "404 Not Found", "text/plain", headers, "Page Not Found")
 		
 		}
 		if shouldConnectionClose(version, headers){
@@ -143,13 +143,13 @@ func shouldConnectionClose(version string, headers map[string]string) bool {
 }
 
 
-func handlePostRequest(connection net.Conn, reader *bufio.Reader, header map[string]string, fileName string){
+func handlePostRequest(connection net.Conn, reader *bufio.Reader, headers map[string]string, fileName string){
 	if strings.Contains(fileName, "..") || strings.ContainsAny(fileName, "/\\"){
-		handleResponse(connection, "400 Bad Reqeust", "text/plain", "Invalid file name")
+		handleResponse(connection, "400 Bad Reqeust", "text/plain", headers, "Invalid file name")
 		return
 	}
 
-	contentLenghtString := header["Content-Length"]
+	contentLenghtString := headers["Content-Length"]
 	contentLength, err := strconv.Atoi(contentLenghtString)
 	if err != nil{
 		handleResponse(connection, "400 Bad Request", "text/plain", "Invalid Content-Length or Header")
@@ -165,15 +165,15 @@ func handlePostRequest(connection net.Conn, reader *bufio.Reader, header map[str
 
 	err = os.WriteFile(fullPath, body, 0644)
 	if err != nil{
-		handleResponse(connection, "500 Internal Server Error", "text/plain", "Failed to save file")
+		handleResponse(connection, "500 Internal Server Error", "text/plain", headers, "Failed to save file")
 		return
 	}
 
-	handleResponse(connection, "201 Created", "text/plain", "File uploaded successfully")
+	handleResponse(connection, "201 Created", "text/plain", headers, "File uploaded successfully")
 }
 
 
-func handleResponse(connection net.Conn, status string, contentType string, body string,){
+func handleResponse(connection net.Conn, status string, contentType string, headers map[string]string, body string,){
 	connectionValue := "keep-alive"
 	if strings.ToLower(headers["connection"]) == "close"{
 		connectionValue = "close"
@@ -191,9 +191,9 @@ func handleResponse(connection net.Conn, status string, contentType string, body
 }
 
 
-func handleFileRequest(connection net.Conn, fileName string){
+func handleFileRequest(connection net.Conn, headers map[string]string, fileName string){
 	if strings.Contains(fileName, "..") || strings.ContainsAny(fileName, "/\\"){
-		handleResponse(connection, "400 Bad Request", "text/plain", "Invalid file path")
+		handleResponse(connection, "400 Bad Request", "text/plain", headers, "Invalid file path")
 		return
 	}
 
@@ -201,7 +201,7 @@ func handleFileRequest(connection net.Conn, fileName string){
 	fullPath := dir + fileName
 	fileData, err := os.ReadFile(fullPath) 
 	if err != nil{
-		handleResponse(connection, "404 Not Found", "text/plain", "File not found")
+		handleResponse(connection, "404 Not Found", "text/plain", headers, "File not found")
 		return
 	}
 	contentType := detectContentType(fileName)
