@@ -110,7 +110,7 @@ func handleConnection(connection net.Conn){
 			fileName := path[7:]
 
 			if method == "GET"{
-				handleFileRequest(connection, fileName)
+				handleFileRequest(connection, headers, fileName)
 			}
 			if method == "POST"{
 				handlePostRequest(connection, reader, headers, fileName)
@@ -152,12 +152,12 @@ func handlePostRequest(connection net.Conn, reader *bufio.Reader, headers map[st
 	contentLenghtString := headers["Content-Length"]
 	contentLength, err := strconv.Atoi(contentLenghtString)
 	if err != nil{
-		handleResponse(connection, "400 Bad Request", "text/plain", "Invalid Content-Length or Header")
+		handleResponse(connection, "400 Bad Request", "text/plain", headers, "Invalid Content-Length or Header")
 	}
 	body := make([]byte, contentLength)
 	_, err = io.ReadFull(reader, body)
 	if err != nil{
-		handleResponse(connection, "400 Bad Request", "text/plain", "Failed to read body")
+		handleResponse(connection, "400 Bad Request", "text/plain", headers, "Failed to read body")
 		return
 	}
 
