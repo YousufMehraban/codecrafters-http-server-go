@@ -210,7 +210,7 @@ func handleResponse(connection net.Conn, status string, contentType string, head
 		"HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\nConnection: %s\r\n", 
 		status, 
 		contentType, 
-		len(body), 
+		len(responseBody), 
 		connectionValue,
 	)
 
