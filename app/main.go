@@ -45,7 +45,7 @@ func main(){
 
 
 func handleConnection(connection net.Conn){
-	// defer connection.Close()
+	defer connection.Close()
 
 	reader := bufio.NewReader(connection)
 
