@@ -225,8 +225,8 @@ func handleResponse(connection net.Conn, status string, contentType string, head
 
 
 func shouldCompress(contentType string) bool {
-	return strings.HasPrefix(contentType, "text/") || c
-		ontentType == "application/json"
+	return strings.HasPrefix(contentType, "text/") || 
+		contentType == "application/json"
 }
 
 
