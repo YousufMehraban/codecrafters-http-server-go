@@ -49,42 +49,46 @@ func handleConnection(connection net.Conn){
 
 	reader := bufio.NewReader(connection)
 
-	requestLine, err := reader.ReadString('\n')
-	if err != nil{
-		return
-	}
-
-	requestParts := strings.Split(requestLine, " ")
-	if len(requestParts) < 2 {
-		return
-	}
-
-	method := requestParts[0]
-	path := requestParts[1]
-
-
-	fmt.Println("Mehtod:", method)
-	fmt.Println("Path:", path)
-
-
-	var userAgent string
-	var headers = make(map[string] string)
 	for {
-		headerLine, err := reader.ReadString('\n')
-		if err != nil {
-			break
+		requestLine, err := reader.ReadString('\n')
+		if err != nil{
+			return
 		}
-		headerLine = strings.TrimSpace(headerLine)
-		if headerLine == "" {
-			break
+
+		requestParts := strings.Split(requestLine, " ")
+		if len(requestParts) < 2 {
+			return
 		}
-		headerParts := strings.SplitN(headerLine, ":", 2)
-		if len(headerParts) == 2 {
-			headerName := strings.TrimSpace(headerParts[0])
-			headerValue := strings.TrimSpace(headerParts[1])
-			headers[headerName] = headerValue
-			if strings.EqualFold(headerName, "User-Agent") {
-				userAgent = headerValue
+
+		method := requestParts[0]
+		path := requestParts[1]
+
+
+		fmt.Println("Mehtod:", method)
+		fmt.Println("Path:", path)
+
+
+		var userAgent string
+		var headers = make(map[string] string)
+		for {
+			headerLine, err := reader.ReadString('\n')
+			if err != nil {
+				break
+			}
+			headerLine = strings.TrimSpace(headerLine)
+			if headerLine == "" {
+				break
+			}
+			headerParts := strings.SplitN(headerLine, ":", 2)
+			if len(headerParts) == 2 {
+				headerName := strings.TrimSpace(headerParts[0])
+				headerValue := strings.TrimSpace(headerParts[1])
+				
+				headers[headerName] = headerValue
+				
+				if strings.EqualFold(headerName, "User-Agent") {
+					userAgent = headerValue
+				}
 			}
 		}
 	}
