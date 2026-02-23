@@ -82,9 +82,9 @@ func handleConnection(connection net.Conn){
 		if len(headerParts) == 2 {
 			headerName := strings.TrimSpace(headerParts[0])
 			headerValue := strings.TrimSpace(headerParts[1])
+			headers[headerName] = headerValue
 			if strings.EqualFold(headerName, "User-Agent") {
 				userAgent = headerValue
-				headers[headerName] = headerValue
 			}
 		}
 	}
