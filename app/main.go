@@ -128,16 +128,16 @@ func handleConnection(connection net.Conn){
 }
 
 
-func shouldConnectionClose(httpVersion string, headers map[string] string) bool {
+func shouldConnectionClose(version string, headers map[string] string) bool {
 	connectionHeader := strings.ToLower(headers["connection"])
 	
 	// checking if http/1.0 close conn
-	if httpVersion == "HTTP/1.0" {
+	if version == "HTTP/1.0" {
 		return connectionHeader != "keep-alive"
 	}
 
 	// checking if http/1.1 keep conn
-	if httpVersion == "HTTP/1.1"{
+	if version == "HTTP/1.1"{
 		return connectionHeader == "close"
 	}
 	return true
