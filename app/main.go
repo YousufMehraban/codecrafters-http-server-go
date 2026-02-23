@@ -209,15 +209,20 @@ func handleFileRequest(connection net.Conn, headers map[string]string, fileName 
 	}
 	contentType := detectContentType(fileName)
 
-	respondInByte(connection, "200 OK", contentType, fileData)
+	respondInByte(connection, "200 OK", contentType, fileData, headers)
 }
 
-func respondInByte(connection net.Conn, status string, contentType string, body []byte){
+func respondInByte(connection net.Conn, status string, contentType string, headers map[string]string, body []byte){
+	connectionValue := "keep-alive"
+	if strings.ToLower(headers["connection"]) == "close"{
+		connectionValue = "close"
+	}
 	header := fmt.Sprintf(
-		"HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\nConnection: keep-alive\r\n\r\n", 
+		"HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\nConnection: %s\r\n\r\n", 
 		status, 
-		contentType, 
+		contentType,
 		len(body),
+		connectionValue,
 	)
 	connection.Write([]byte(header))
 	connection.Write(body)
