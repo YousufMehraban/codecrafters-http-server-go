@@ -45,7 +45,7 @@ func main(){
 
 
 func handleConnection(connection net.Conn){
-	// defer connection.Close()
+	defer connection.Close()
 
 	reader := bufio.NewReader(connection)
 
@@ -129,16 +129,16 @@ func handleConnection(connection net.Conn){
 
 
 func shouldConnectionClose(version string, headers map[string]string) bool {
-	connectionHeader := strings.ToLower(headers["connection"])
+	connection := strings.ToLower(headers["connection"])
 	
 	// checking if http/1.0 close conn
 	if version == "HTTP/1.0" {
-		return connectionHeader != "keep-alive"
+		return connection != "keep-alive"
 	}
 
 	// checking if http/1.1 keep conn
 	if version == "HTTP/1.1"{
-		return connectionHeader == "close"
+		return connection == "close"
 	}
 	return true
 }
@@ -174,12 +174,17 @@ func handlePostRequest(connection net.Conn, reader *bufio.Reader, header map[str
 }
 
 
-func handleResponse(connection net.Conn, status string, contentType string, body string){
+func handleResponse(connection net.Conn, status string, contentType string, body string, closeConnection bool){
+	connectionValue := "keep-alive"
+	if closeConnection{
+		connectionValue = "close"
+	}
 	response := fmt.Sprintf(
-		"HTTP/1.1 %s\r\n" + "Content-Type: %s\r\n" + "Content-Length: %d\r\n" + "Connection: keep-alive\r\n" + "\r\n" + "%s", 
+		"HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\nConnection: keep-alive\r\n\r\n%s", 
 		status, 
 		contentType, 
 		len(body), 
+		connectionValue,
 		body,
 	)
 
@@ -207,7 +212,7 @@ func handleFileRequest(connection net.Conn, fileName string){
 
 func respondInByte(connection net.Conn, status string, contentType string, body []byte){
 	header := fmt.Sprintf(
-		"HTTP/1.1 %s\r\n" + "Content-Type: %s\r\n" + "Content-Length: %d\r\n" + "Connection: keep-alive\r\n" + "\r\n", 
+		"HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\nConnection: keep-alive\r\n\r\n", 
 		status, 
 		contentType, 
 		len(body),
