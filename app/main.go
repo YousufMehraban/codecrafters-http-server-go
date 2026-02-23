@@ -119,9 +119,11 @@ func handleConnection(connection net.Conn){
 
 		}else{
 			handleResponse(connection, "404 Not Found", "text/plain", "Page Not Found")
+		
 		}
-		if shouldConnectionClose(version, headers)
-		return
+		if shouldConnectionClose(version, headers){
+			return
+		}
 	}
 }
 
