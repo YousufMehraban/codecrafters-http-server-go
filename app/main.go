@@ -176,7 +176,7 @@ func handlePostRequest(connection net.Conn, reader *bufio.Reader, header map[str
 
 func handleResponse(connection net.Conn, status string, contentType string, body string){
 	response := fmt.Sprintf(
-		"HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\nConnection: keep-alive\r\n\r\n%s", 
+		"HTTP/1.1 %s\r\n" + "Content-Type: %s\r\n" + "Content-Length: %d\r\n" + "Connection: keep-alive\r\n" + "\r\n" + "%s", 
 		status, 
 		contentType, 
 		len(body), 
@@ -206,7 +206,12 @@ func handleFileRequest(connection net.Conn, fileName string){
 }
 
 func respondInByte(connection net.Conn, status string, contentType string, body []byte){
-	header := fmt.Sprintf("HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\nConnection: keep-alive\r\n\r\n", status, contentType, len(body),)
+	header := fmt.Sprintf(
+		"HTTP/1.1 %s\r\n" + "Content-Type: %s\r\n" + "Content-Length: %d\r\n" + "Connection: keep-alive\r\n" + "\r\n", 
+		status, 
+		contentType, 
+		len(body),
+	)
 	connection.Write([]byte(header))
 	connection.Write(body)
 }
