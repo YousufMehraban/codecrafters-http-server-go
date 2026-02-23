@@ -206,7 +206,7 @@ func handleResponse(connection net.Conn, status string, contentType string, head
 	}
 
 	response := fmt.Sprintf(
-		"HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\nConnection: %s\r\n\r\n%s", 
+		"HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\nConnection: %s\r\n%s", 
 		status, 
 		contentType, 
 		len(body), 
@@ -218,7 +218,6 @@ func handleResponse(connection net.Conn, status string, contentType string, head
 		response += fmt.Sprintf("Content-Encoding: %s\r\n\r\n", encodingHeader)
 	}
 
-	response += "Vary: Accept-Encoding\r\n"
 
 	connection.Write([]byte(response))
 	connection.Write(responseBody)
@@ -226,7 +225,8 @@ func handleResponse(connection net.Conn, status string, contentType string, head
 
 
 func shouldCompress(contentType string) bool {
-	return strings.HasPrefix(contentType, "text/") || contentType == "application/json"
+	return strings.HasPrefix(contentType, "text/") || c
+		ontentType == "application/json"
 }
 
 
