@@ -128,7 +128,7 @@ func handleConnection(connection net.Conn){
 }
 
 
-func shouldConnectionClose(version string, headers map[string] string) bool {
+func shouldConnectionClose(version string, headers map[string]string) bool {
 	connectionHeader := strings.ToLower(headers["connection"])
 	
 	// checking if http/1.0 close conn
@@ -206,7 +206,7 @@ func handleFileRequest(connection net.Conn, fileName string){
 }
 
 func respondInByte(connection net.Conn, status string, contentType string, body []byte){
-	header := fmt.Sprintf("HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\n\r\n", status, contentType, len(body),)
+	header := fmt.Sprintf("HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\nConnection: keep-alive\r\n\r\n", status, contentType, len(body),)
 	connection.Write([]byte(header))
 	connection.Write(body)
 }
