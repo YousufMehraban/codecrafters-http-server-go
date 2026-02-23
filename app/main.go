@@ -62,7 +62,7 @@ func handleConnection(connection net.Conn){
 
 		method := requestParts[0]
 		path := requestParts[1]
-		httpVersion := requestParts[2]
+		version := requestParts[2]
 
 		fmt.Println("Mehtod:", method)
 		fmt.Println("Path:", path)
@@ -113,7 +113,6 @@ func handleConnection(connection net.Conn){
 				handleFileRequest(connection, fileName)
 			}
 			if method == "POST"{
-				fmt.Println("........>>>>> headers: ", headers)
 				handlePostRequest(connection, reader, headers, fileName)
 			}
 
@@ -121,7 +120,7 @@ func handleConnection(connection net.Conn){
 			handleResponse(connection, "404 Not Found", "text/plain", "Page Not Found")
 		
 		}
-		if shouldConnectionClose(httpVersion, headers){
+		if shouldConnectionClose(version, headers){
 			return
 		}
 	}
@@ -174,7 +173,7 @@ func handlePostRequest(connection net.Conn, reader *bufio.Reader, header map[str
 }
 
 
-func handleResponse(connection net.Conn, status string, contentType string, body string, closeConnection bool){
+func handleResponse(connection net.Conn, status string, contentType string, body string,){
 	connectionValue := "keep-alive"
 	if closeConnection{
 		connectionValue = "close"
@@ -184,7 +183,6 @@ func handleResponse(connection net.Conn, status string, contentType string, body
 		status, 
 		contentType, 
 		len(body), 
-		connectionValue,
 		body,
 	)
 
