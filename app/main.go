@@ -120,14 +120,25 @@ func handleConnection(connection net.Conn){
 		}else{
 			handleResponse(connection, "404 Not Found", "text/plain", "Page Not Found")
 		}
-
+		if shouldConnectionClose(version, headers)
+		return
 	}
 }
 
-func handleResponse(connection net.Conn, status string, contentType string, body string){
-	response := fmt.Sprintf("HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\n\r\n%s", status, contentType, len(body), body)
 
-	connection.Write([]byte(response))
+func shouldConnectionClose(version string, headers map[string] string) bool {
+	connectionHeader := strings.ToLower(headers["connection"])
+	
+	// checking if http/1.0 close conn
+	if version == "HTTP/1.0" {
+		return connectionHeader != "keep-alive"
+	}
+
+	// checking if http/1.1 keep conn
+	if version == "HTTP/1.1"{
+		return connectionHeader == "close"
+	}
+	return true
 }
 
 
@@ -158,9 +169,15 @@ func handlePostRequest(connection net.Conn, reader *bufio.Reader, header map[str
 	}
 
 	handleResponse(connection, "201 Created", "text/plain", "File uploaded successfully")
-
-
 }
+
+
+func handleResponse(connection net.Conn, status string, contentType string, body string){
+	response := fmt.Sprintf("HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\n\r\n%s", status, contentType, len(body), body)
+
+	connection.Write([]byte(response))
+}
+
 
 func handleFileRequest(connection net.Conn, fileName string){
 	if strings.Contains(fileName, "..") || strings.ContainsAny(fileName, "/\\"){
