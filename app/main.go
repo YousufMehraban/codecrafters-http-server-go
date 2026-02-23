@@ -214,7 +214,7 @@ func handleFileRequest(connection net.Conn, headers map[string]string, fileName 
 
 func respondInByte(connection net.Conn, status string, contentType string, body []byte, headers map[string]string,){
 	connectionValue := "keep-alive"
-	if strings.EqualFold(headers["Connection"]), "close"{
+	if strings.EqualFold(headers["Connection"], "close"){
 		connectionValue = "close"
 	}
 	header := fmt.Sprintf(
