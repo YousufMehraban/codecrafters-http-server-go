@@ -214,7 +214,7 @@ func handleResponse(connection net.Conn, status string, contentType string, head
 		body,
 	)
 
-	if encodingHeader != " " {
+	if encodingHeader != "" {
 		response += fmt.Sprintf("Content-Encoding: %s\r\n\r\n", encodingHeader)
 	}
 
