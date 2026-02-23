@@ -206,12 +206,11 @@ func handleResponse(connection net.Conn, status string, contentType string, head
 	}
 
 	response := fmt.Sprintf(
-		"HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\nConnection: %s\r\n\r\n%s", 
+		"HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\nConnection: %s\r\n", 
 		status, 
 		contentType, 
 		len(body), 
 		connectionValue,
-		body,
 	)
 
 	if encodingHeader != "" {
