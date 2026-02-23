@@ -62,7 +62,7 @@ func handleConnection(connection net.Conn){
 
 		method := requestParts[0]
 		path := requestParts[1]
-
+		httpVersion := requestParts[2]
 
 		fmt.Println("Mehtod:", method)
 		fmt.Println("Path:", path)
@@ -121,23 +121,23 @@ func handleConnection(connection net.Conn){
 			handleResponse(connection, "404 Not Found", "text/plain", "Page Not Found")
 		
 		}
-		if shouldConnectionClose(connection, headers){
+		if shouldConnectionClose(httpVersion, headers){
 			return
 		}
 	}
 }
 
 
-func shouldConnectionClose(version string, headers map[string] string) bool {
+func shouldConnectionClose(httpVersion string, headers map[string] string) bool {
 	connectionHeader := strings.ToLower(headers["connection"])
 	
 	// checking if http/1.0 close conn
-	if version == "HTTP/1.0" {
+	if httpVersion == "HTTP/1.0" {
 		return connectionHeader != "keep-alive"
 	}
 
 	// checking if http/1.1 keep conn
-	if version == "HTTP/1.1"{
+	if httpVersion == "HTTP/1.1"{
 		return connectionHeader == "close"
 	}
 	return true
