@@ -55,6 +55,8 @@ func handleConnection(connection net.Conn){
 			return
 		}
 
+		// removing \n from end of the path
+		requestLine = strings.TrimSpace(requestLine)
 		requestParts := strings.Split(requestLine, " ")
 		if len(requestParts) < 2 {
 			return
@@ -153,6 +155,7 @@ func handlePostRequest(connection net.Conn, reader *bufio.Reader, headers map[st
 	contentLength, err := strconv.Atoi(contentLenghtString)
 	if err != nil{
 		handleResponse(connection, "400 Bad Request", "text/plain", headers, "Invalid Content-Length or Header")
+		return
 	}
 	body := make([]byte, contentLength)
 	_, err = io.ReadFull(reader, body)
