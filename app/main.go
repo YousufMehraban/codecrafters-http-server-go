@@ -218,6 +218,8 @@ func handleResponse(connection net.Conn, status string, contentType string, head
 		response += fmt.Sprintf("Content-Encoding: %s\r\n\r\n", encodingHeader)
 	}
 
+	response += "Vary: Accept-Encoding\r\n"
+
 	connection.Write([]byte(response))
 	connection.Write(responseBody)
 }
