@@ -91,37 +91,37 @@ func handleConnection(connection net.Conn){
 				}
 			}
 		}
+
+		// defineing "/" or main route
+		if path == "/"{
+			handleResponse(connection, "200 OK", "text/plain", "Hello, World!")
+		} else if path == "/index.html"{
+			htmlData, err := os.ReadFile("index.html")
+			if err != nil{
+				handleResponse(connection, "404 Page Not Found", "text/plain", "File not found")
+				return
+			}
+			handleResponse(connection, "200 OK", "text/plain", string(htmlData))
+		} else if len(path) > 6 && path[:6] == "/echo/"{
+			handleResponse(connection, "200 OK", "text/plain", path[6:])
+		} else if path == "/user-agent"{
+			handleResponse(connection, "200 OK", "text/plain", userAgent)
+		} else if strings.HasPrefix(path, "/files/") && len(path) > 7 {
+			fileName := path[7:]
+
+			if method == "GET"{
+				handleFileRequest(connection, fileName)
+			}
+			if method == "POST"{
+				fmt.Println("........>>>>> headers: ", headers)
+				handlePostRequest(connection, reader, headers, fileName)
+			}
+
+		}else{
+			handleResponse(connection, "404 Not Found", "text/plain", "Page Not Found")
+		}
+
 	}
-
-	// defineing "/" or main route
-	if path == "/"{
-		handleResponse(connection, "200 OK", "text/plain", "Hello, World!")
-	} else if path == "/index.html"{
-		htmlData, err := os.ReadFile("index.html")
-		if err != nil{
-			handleResponse(connection, "404 Page Not Found", "text/plain", "File not found")
-			return
-		}
-		handleResponse(connection, "200 OK", "text/plain", string(htmlData))
-	} else if len(path) > 6 && path[:6] == "/echo/"{
-		handleResponse(connection, "200 OK", "text/plain", path[6:])
-	} else if path == "/user-agent"{
-		handleResponse(connection, "200 OK", "text/plain", userAgent)
-	} else if strings.HasPrefix(path, "/files/") && len(path) > 7 {
-		fileName := path[7:]
-
-		if method == "GET"{
-			handleFileRequest(connection, fileName)
-		}
-		if method == "POST"{
-			fmt.Println("........>>>>> headers: ", headers)
-			handlePostRequest(connection, reader, headers, fileName)
-		}
-
-	}else{
-		handleResponse(connection, "404 Not Found", "text/plain", "Page Not Found")
-	}
-
 }
 
 func handleResponse(connection net.Conn, status string, contentType string, body string){
