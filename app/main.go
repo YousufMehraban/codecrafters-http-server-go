@@ -175,7 +175,7 @@ func handlePostRequest(connection net.Conn, reader *bufio.Reader, header map[str
 
 func handleResponse(connection net.Conn, status string, contentType string, body string,){
 	connectionValue := "keep-alive"
-	if closeConnection{
+	if strings.ToLower(headers["connection"]) == "close"{
 		connectionValue = "close"
 	}
 	response := fmt.Sprintf(
