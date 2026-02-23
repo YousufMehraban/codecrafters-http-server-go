@@ -191,7 +191,7 @@ func handleResponse(connection net.Conn, status string, contentType string, head
 		_, err := gz.Write([]byte(body))
 		if err == nil {
 			gz.Close()
-			responseBody = buf.Bytes()
+			responseBody = bufferObject.Bytes()
 			encodingHeader = "gzip"
 		} else {
 			responseBody = []byte(body)
