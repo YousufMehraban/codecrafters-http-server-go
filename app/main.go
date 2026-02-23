@@ -209,7 +209,7 @@ func handleFileRequest(connection net.Conn, headers map[string]string, fileName 
 	}
 	contentType := detectContentType(fileName)
 
-	respondInByte(connection, "200 OK", contentType, fileName, headers)
+	respondInByte(connection, "200 OK", contentType, headers, fileData)
 }
 
 func respondInByte(connection net.Conn, status string, contentType string, headers map[string]string, body []byte){
